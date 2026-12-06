@@ -16,6 +16,7 @@
     --rose:#D6486E;
     --rose-dark:#AC3557;
     --gold:#C79A3B;
+    --gold-dark:#7A5A1E;
     --blush:#F6DCE0;
     --berry:#5C1F3B;
     --c-oriflame-1:#6FA287;
@@ -70,11 +71,11 @@
   .eyebrow{
     display:inline-block;
     font-family:'Inter',sans-serif;
-    font-size:11px;
+    font-size:13px;
     font-weight:600;
     letter-spacing:0.16em;
     text-transform:uppercase;
-    color:var(--gold);
+    color:var(--gold-dark);
   }
 
   /* ---------- HEADER ---------- */
@@ -179,7 +180,7 @@
     padding-bottom:22px;
     border-bottom:1px solid rgba(42,35,32,0.15);
     margin-bottom:28px;
-    font-size:12px;
+    font-size:13px;
     letter-spacing:0.1em;
     text-transform:uppercase;
     color:var(--ink-soft);
@@ -210,11 +211,11 @@
   .cover-line small{
     display:block;
     font-family:'Inter',sans-serif;
-    font-size:11px;
+    font-size:13px;
     font-weight:600;
     letter-spacing:0.1em;
     text-transform:uppercase;
-    color:var(--rose);
+    color:var(--rose-dark);
     margin-bottom:4px;
   }
   .cover-center{
@@ -277,9 +278,9 @@
     transition:transform .15s ease, background .2s ease, color .2s ease;
   }
   .btn-primary{
-    background:var(--rose);
-    border-color:var(--rose);
-    color:var(--cream);
+    background:var(--rose-dark);
+    border-color:var(--rose-dark);
+    color:#fff;
   }
   .btn-primary:hover{background:var(--rose-dark); transform:translateY(-1px);}
   .btn-secondary{
@@ -403,34 +404,46 @@
     gap:8px;
   }
   .product-status{
-    font-size:12px;
+    font-size:13px;
     font-weight:600;
     color:var(--ink-soft);
   }
   .product-buy{
-    font-size:12px;
+    display:inline-block;
+    font-size:16px;
     font-weight:600;
     letter-spacing:0.04em;
-    color:var(--rose);
-    border-bottom:1px solid var(--rose);
+    color:#fff;
+    background:var(--rose-dark);
+    border:1px solid var(--rose-dark);
+    border-radius:2px;
+    padding:10px 18px;
+    text-decoration:none;
     white-space:nowrap;
   }
-  .product-card:hover .product-buy{color:var(--ink); border-color:var(--ink);}
+  .product-card:hover .product-buy{
+    background:var(--berry);
+    border-color:var(--berry);
+    color:#fff;
+  }
   .product-catalog-link{
     border-top:1px dotted rgba(42,35,32,0.2);
     padding:10px 16px;
     text-align:center;
   }
   .product-catalog-link a{
-    font-size:12px;
+    display:inline-block;
+    font-size:13px;
     font-weight:600;
     letter-spacing:0.02em;
-    color:var(--ink-soft);
-    transition:color .2s ease;
+    color:var(--rose-dark);
+    border:1px solid var(--rose-dark);
+    border-radius:2px;
+    padding:8px 14px;
+    text-decoration:none;
+    transition:color .2s ease, background .2s ease;
   }
-  .product-catalog-link a:hover{
-    color:var(--rose);
-  }
+  .product-catalog-link a:hover{ color:var(--cream); background:var(--rose-dark); }
 
   /* ---------- CÓMO COMPRAR ---------- */
   .steps{
@@ -531,12 +544,12 @@
   }
   .back-cover .eyebrow{color:var(--gold);}
   .back-cover p{
-    color:rgba(251,243,239,0.78);
+    color:var(--cream);
     font-size:15px;
     max-width:420px;
     margin-bottom:26px;
   }
-  .back-cover .btn-primary{border-color:var(--rose);}
+  .back-cover .btn-primary{border-color:var(--rose-dark);}
   .footer-panel{
     border:1px solid rgba(251,243,239,0.25);
     padding:24px;
@@ -549,8 +562,8 @@
     justify-content:space-between;
     align-items:center;
     padding-top:28px;
-    font-size:12px;
-    color:rgba(251,243,239,0.55);
+    font-size:14px;
+    color:var(--cream);
     flex-wrap:wrap;
     gap:12px;
   }
@@ -686,7 +699,7 @@
         </div>
         <div class="product-info">
           <span class="product-status">Reservas abiertas</span>
-          <a class="product-buy" href="https://www.instagram.com/catalogosestilo/" target="_blank" rel="noopener">Reservar</a>
+          <a class="product-buy" href="https://www.instagram.com/catalogosestilo/" target="_blank" rel="noopener">Pedir</a>
         </div>
         <div class="product-catalog-link">
           <a href="https://drive.google.com/file/d/1SKSm5SePDzLWpoN2Aw-NShH4OpuNgip7/view?usp=sharing" target="_blank" rel="noopener">Ver catálogo ↗</a>
@@ -714,7 +727,7 @@
         </div>
         <div class="product-info">
           <span class="product-status">Reservas abiertas</span>
-          <a class="product-buy" href="https://www.instagram.com/catalogosestilo/" target="_blank" rel="noopener">Reservar</a>
+          <a class="product-buy" href="https://www.instagram.com/catalogosestilo/" target="_blank" rel="noopener">Pedir</a>
         </div>
         <div class="product-catalog-link">
           <a href="https://drive.google.com/file/d/1TwSRehIBNNZNYLbUwdZLvxqCnpEAbgJ5/view?usp=sharing" target="_blank" rel="noopener">Ver catálogo ↗</a>
