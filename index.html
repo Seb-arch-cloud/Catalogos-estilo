@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Catálogos Estilo — Oriflame, Natura, Ésika y Leonisa</title>
+<meta name="description" content="Pedidos y reservas de Oriflame, Natura, Ésika y Leonisa en Sincelejo. Revisa los catálogos de la campaña vigente y pide por Instagram o WhatsApp.">
+<meta name="theme-color" content="#FAF6F2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%235C1F3B'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='34' fill='%23FAF6F2' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,10 +26,10 @@
     --c-oriflame-2:#3F6B54;
     --c-natura-1:#A9C36B;
     --c-natura-2:#5C7A34;
-    --c-esika-1:#D6486E;
+    --c-esika-1:var(--rose);
     --c-esika-2:#7A1F4B;
     --c-leonisa-1:#E8B4B8;
-    --c-leonisa-2:#AC3557;
+    --c-leonisa-2:var(--rose-dark);
     --radius:2px;
     --max:1180px;
   }
@@ -372,11 +375,12 @@
   .product-cover.c-leonisa{background-color:var(--c-leonisa-1); color:var(--ink); background-image:var(--img-leonisa, none), linear-gradient(155deg, var(--c-leonisa-1), var(--c-leonisa-2));}
   .product-tag{
     align-self:flex-start;
-    font-size:10px;
+    font-size:13px;
     font-weight:700;
     letter-spacing:0.1em;
     text-transform:uppercase;
-    background:rgba(255,255,255,0.28);
+    background:rgba(250,246,242,0.92);
+    color:var(--ink);
     padding:5px 10px;
     border-radius:999px;
   }
@@ -537,7 +541,7 @@
   }
   .back-cover h2{
     color:var(--cream);
-    font-size:clamp(30px,4.6vw,48px);
+    font-size:clamp(28px,4vw,42px);
     font-weight:600;
     line-height:1.08;
     margin-bottom:18px;
@@ -679,7 +683,7 @@
     <div class="product-grid">
 
       <article class="product-card">
-        <div class="product-cover c-oriflame" style="--img-oriflame:url('images/Oriflame.png')">
+        <div class="product-cover c-oriflame" role="img" aria-label="Catálogo vigente de Oriflame, perfumería y skincare" style="--img-oriflame:url('images/Oriflame.png')">
           <span class="product-tag">Catálogo vigente</span>
           <p class="product-issue"><span>Perfumería · Skincare</span>Oriflame</p>
         </div>
@@ -693,7 +697,7 @@
       </article>
 
       <article class="product-card">
-        <div class="product-cover c-natura" style="--img-natura:url('images/Natura.png')">
+        <div class="product-cover c-natura" role="img" aria-label="Nuevos lanzamientos de Natura, cuidado personal" style="--img-natura:url('images/Natura.png')">
           <span class="product-tag">Nuevos lanzamientos</span>
           <p class="product-issue"><span>Cuidado personal</span>Natura</p>
         </div>
@@ -707,7 +711,7 @@
       </article>
 
       <article class="product-card">
-        <div class="product-cover c-esika" style="--img-esika:url('images/Esika.png')">
+        <div class="product-cover c-esika" role="img" aria-label="Ofertas del mes de Ésika, maquillaje y color" style="--img-esika:url('images/Esika.png')">
           <span class="product-tag">Ofertas del mes</span>
           <p class="product-issue"><span>Maquillaje · Color</span>Ésika</p>
         </div>
@@ -721,7 +725,7 @@
       </article>
 
       <article class="product-card">
-        <div class="product-cover c-leonisa" style="--img-leonisa:url('images/Leonisa.png')">
+        <div class="product-cover c-leonisa" role="img" aria-label="Tallas completas de Leonisa, fajas y ropa interior" style="--img-leonisa:url('images/Leonisa.png')">
           <span class="product-tag">Tallas completas</span>
           <p class="product-issue"><span>Fajas · Ropa interior</span>Leonisa</p>
         </div>
