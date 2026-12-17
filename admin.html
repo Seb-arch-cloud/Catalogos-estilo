@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5C1F3B">
+<title>Administrar stock — Catálogos Estilo</title>
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --cream:#FAF6F2; --cream-dim:#F3E6E0; --ink:#2A2320; --ink-soft:#6B5D57;
+    --rose:#D6486E; --rose-dark:#AC3557; --gold:#C79A3B; --gold-dark:#7A5A1E; --berry:#5C1F3B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{max-width:620px;margin:0 auto;padding:24px 18px 56px}
+  .eyebrow{color:var(--gold-dark);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+  h1{font-family:Fraunces,Georgia,serif;font-size:34px;line-height:1.1;margin:8px 0 6px;color:var(--berry)}
+  .sub{color:var(--ink-soft);font-size:16px;line-height:1.5;margin:0 0 20px}
+  .card{background:#fff;border:1px solid var(--cream-dim);border-radius:20px;padding:20px;margin-bottom:18px;box-shadow:0 8px 24px rgba(92,31,59,.07)}
+  .card h2{font-family:Fraunces,Georgia,serif;font-size:22px;margin:0 0 8px;color:var(--berry)}
+  label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+  input,select,textarea{width:100%;padding:13px 14px;border:1px solid #E3D5CE;border-radius:12px;font-size:16px;background:#fff;color:var(--ink);font-family:inherit}
+  textarea{min-height:76px;resize:vertical}
+  input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .check{display:flex;gap:10px;align-items:center;margin-top:16px;font-size:15px}
+  .check input{width:22px;height:22px;accent-color:var(--rose-dark)}
+  .btn{width:100%;margin-top:20px;padding:15px;border:0;border-radius:999px;background:var(--rose-dark);color:#fff;font-size:16px;font-weight:700;cursor:pointer;min-height:52px}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn-secondary{background:#fff;color:var(--berry);border:1px solid #E3D5CE}
+  .btn-small{width:auto;margin:0;padding:10px 14px;font-size:14px;min-height:44px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .toolbar .btn{flex:1}
+  .note{font-size:13px;color:var(--ink-soft);line-height:1.55;margin-top:12px}
+  .message{display:none;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.5;margin-bottom:18px}
+  .message.ok{display:block;background:#EAF4EC;color:#1F5C31}
+  .message.error{display:block;background:#FBEAEE;color:#8A2442}
+  .message.info{display:block;background:#FFF4D6;color:#6B4E00}
+  .hidden{display:none !important}
+  .session{display:flex;justify-content:space-between;gap:12px;align-items:center}
+  .session p{margin:0;color:var(--ink-soft);font-size:14px;overflow-wrap:anywhere}
+  .filters{display:grid;grid-template-columns:1fr 150px;gap:10px;margin:14px 0 4px}
+  .product{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--cream-dim)}
+  .product:last-child{border-bottom:0}
+  .thumb{width:62px;height:62px;border-radius:14px;background:linear-gradient(135deg,var(--cream-dim),#fff);border:1px solid var(--cream-dim);display:flex;align-items:center;justify-content:center;color:var(--gold-dark);font-family:Fraunces,Georgia,serif;font-size:24px;overflow:hidden;flex:0 0 auto}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .product-main{flex:1;min-width:0}
+  .product-name{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+  .product-meta{color:var(--ink-soft);font-size:14px;margin-top:3px;line-height:1.45}
+  .badge{display:inline-block;margin-top:7px;margin-right:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+  .badge-ok{background:#EAF4EC;color:#256B38}
+  .badge-out{background:#F7E8EC;color:var(--rose-dark)}
+  .badge-hidden{background:#EFE9E6;color:var(--ink-soft)}
+  .actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .stepper{display:flex;align-items:center;gap:7px}
+  .stepper button{width:44px;height:44px;border-radius:50%;border:1px solid #E3D5CE;background:#fff;font-size:21px;cursor:pointer;color:var(--berry)}
+  .stock-num{min-width:26px;text-align:center;font-weight:800;font-size:17px}
+  .mini-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .mini-actions button{min-height:40px;padding:8px 11px;border-radius:999px;border:1px solid #E3D5CE;background:#fff;color:var(--berry);font-size:13px;font-weight:700;cursor:pointer}
+  .mini-actions .danger{color:#9B1C31}
+  .empty{color:var(--ink-soft);font-size:15px;line-height:1.55}
+  .preview{width:100%;max-height:240px;object-fit:cover;border-radius:16px;margin-top:12px;border:1px solid var(--cream-dim)}
+  @media (max-width:520px){
+    .row,.filters{grid-template-columns:1fr}
+    .product{align-items:flex-start}
+    .actions{align-items:flex-end}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="eyebrow">Catálogos Estilo · Panel privado</div>
+  <h1>Administrar stock</h1>
+  <p class="sub">Agrega productos, ajusta cantidades con + y −, y la web se actualiza sola. Sin editar tablas.</p>
+
+  <div id="mensaje" class="message" role="status" aria-live="polite"></div>
+
+  <section id="configuracion" class="card hidden">
+    <h2>Falta conectar la hoja</h2>
+    <p class="empty">Este panel ya está construido, pero todavía no tiene la dirección de Apps Script. Sigue la guía <strong>README-PASO-A-PASO.md</strong>: crear la hoja, pegar el código y copiar la URL en <strong>config-stock.js</strong>. La clave del panel nunca se escribe en ningún archivo.</p>
+  </section>
+
+  <section id="crear-clave" class="card hidden">
+    <h2>Crea la clave del panel</h2>
+    <p class="empty">Es la primera vez que se abre el panel, así que hay que crear su clave. Será la misma para Sebastián y su mamá: una frase corta que recuerden, de al menos 10 caracteres. No la compartan con nadie más.</p>
+    <form id="form-crear-clave">
+      <label for="clave-nueva">Clave nueva</label>
+      <input id="clave-nueva" type="password" autocomplete="new-password" minlength="10" required>
+      <label for="clave-repetida">Repite la clave</label>
+      <input id="clave-repetida" type="password" autocomplete="new-password" minlength="10" required>
+      <button class="btn" id="btn-crear-clave" type="submit">Crear clave y entrar</button>
+    </form>
+    <p class="note">La clave no se guarda escrita en la hoja: solo se guarda su huella. Si algún día se olvida, Sebastián puede restablecerla desde la hoja con ayuda de Muse.</p>
+  </section>
+
+  <section id="login" class="card hidden">
+    <h2>Entrar al panel</h2>
+    <form id="form-login">
+      <label for="clave">Clave del panel</label>
+      <input id="clave" type="password" autocomplete="current-password" required>
+      <button class="btn" id="btn-login" type="submit">Entrar</button>
+    </form>
+    <p class="note">Solo Sebastián y su mamá conocen esta clave. En este celular quedará recordada para no escribirla cada vez; usa «Salir» si el celular lo usa otra persona.</p>
+  </section>
+
+  <div id="panel" class="hidden">
+    <section class="card session">
+      <p>Sesión iniciada en este celular</p>
+      <button class="btn btn-secondary btn-small" id="btn-salir" type="button">Salir</button>
+    </section>
+
+    <section class="card">
+      <h2 id="titulo-formulario">Agregar producto</h2>
+      <form id="form-producto">
+        <label for="nombre">Nombre del producto</label>
+        <input id="nombre" type="text" maxlength="160" required placeholder="Tal como aparece en el catálogo">
+
+        <div class="row">
+          <div>
+            <label for="marca">Marca</label>
+            <select id="marca" required>
+              <option>Oriflame</option>
+              <option>Natura</option>
+              <option>Ésika</option>
+              <option>Leonisa</option>
+            </select>
+          </div>
+          <div>
+            <label for="stock">Cantidad en stock</label>
+            <input id="stock" type="number" min="0" step="1" value="1" required>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="precio-venta">Precio de venta (COP)</label>
+            <input id="precio-venta" type="number" min="0" step="100" required placeholder="45000">
+          </div>
+          <div>
+            <label for="precio-compra">Precio de compra (privado, opcional)</label>
+            <input id="precio-compra" type="number" min="0" step="100" placeholder="Solo lo ves tú">
+          </div>
+        </div>
+
+        <label for="descripcion">Descripción corta (opcional)</label>
+        <textarea id="descripcion" maxlength="500" placeholder="Ej.: tono, tamaño o presentación"></textarea>
+
+        <label for="foto">Foto del producto</label>
+        <input id="foto" type="file" accept="image/jpeg,image/png,image/webp">
+        <img id="foto-preview" class="preview hidden" alt="Vista previa de la foto elegida">
+
+        <label class="check"><input id="activo" type="checkbox" checked> Mostrar en la web</label>
+        <label class="check"><input id="destacado" type="checkbox"> Mostrar primero como destacado</label>
+
+        <button class="btn" id="btn-guardar" type="submit">Guardar producto</button>
+        <button class="btn btn-secondary hidden" id="btn-cancelar" type="button">Cancelar edición</button>
+      </form>
+      <p class="note">La foto se reduce automáticamente antes de subirla para gastar menos datos. El precio de compra queda en la hoja privada y nunca se envía a la web.</p>
+    </section>
+
+    <section class="card">
+      <h2>Productos guardados</h2>
+      <div class="filters">
+        <input id="buscar" type="search" placeholder="Buscar por nombre" aria-label="Buscar por nombre">
+        <select id="filtrar-marca" aria-label="Filtrar por marca">
+          <option value="">Todas las marcas</option>
+          <option>Oriflame</option>
+          <option>Natura</option>
+          <option>Ésika</option>
+          <option>Leonisa</option>
+        </select>
+      </div>
+      <div id="lista"><p class="empty">Cargando productos…</p></div>
+      <div class="toolbar">
+        <button class="btn btn-secondary" id="btn-recargar" type="button">Actualizar lista</button>
+        <button class="btn btn-secondary" id="btn-exportar" type="button">Descargar copia CSV</button>
+      </div>
+      <p class="note">La copia CSV incluye el precio de compra: guárdala en un lugar privado, no la compartas con clientas.</p>
+    </section>
+  </div>
+</main>
+
+<script src="config-stock.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var config = window.CATALOGOS_STOCK || {};
+  var configurado = config.urlApi &&
+    config.urlApi.indexOf("PEGA_AQUI") === -1;
+
+  var mensaje = document.getElementById("mensaje");
+  var productos = [];
+  var editandoId = null;
+  var fotoUrlActual = "";
+  var clave = "";
+  var CLAVE_GUARDADA = "ce_panel_clave";
+
+  function mostrarMensaje(texto, tipo) {
+    mensaje.textContent = texto;
+    mensaje.className = "message " + (tipo || "info");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function limpiarMensaje() {
+    mensaje.textContent = "";
+    mensaje.className = "message";
+  }
+
+  function escapar(texto) {
+    return String(texto == null ? "" : texto)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function precio(valor) {
+    return "$" + Number(valor || 0).toLocaleString("es-CO");
+  }
+
+  // Apps Script responde a peticiones simples: el cuerpo viaja como
+  // texto plano aunque por dentro sea JSON.
+  function api(datos) {
+    return fetch(config.urlApi, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(datos)
+    })
+      .then(function (respuesta) { return respuesta.json(); })
+      .then(function (resultado) {
+        if (!resultado || !resultado.ok) {
+          throw new Error((resultado && resultado.error) ||
+            "La hoja no respondió como esperábamos. Inténtalo de nuevo.");
+        }
+        return resultado;
+      })
+      .catch(function (error) {
+        if (error instanceof TypeError) {
+          throw new Error("No pudimos conectar con la hoja. Revisa tu conexión a internet e inténtalo otra vez.");
+        }
+        throw error;
+      });
+  }
+
+  function apiAdmin(datos) {
+    datos.clave = clave;
+    return api(datos);
+  }
+
+  if (!configurado) {
+    document.getElementById("configuracion").classList.remove("hidden");
+    return;
+  }
+
+  function mostrarSolo(id) {
+    ["crear-clave", "login", "panel"].forEach(function (seccion) {
+      document.getElementById(seccion).classList.toggle("hidden", seccion !== id);
+    });
+  }
+
+  async function entrarConClave(claveIngresada) {
+    clave = claveIngresada;
+    var resultado = await apiAdmin({ accion: "listar" });
+    productos = resultado.productos || [];
+    try { window.localStorage.setItem(CLAVE_GUARDADA, clave); } catch (e) {}
+    mostrarSolo("panel");
+    pintarProductos();
+  }
+
+  async function iniciar() {
+    var estado;
+    try {
+      var respuesta = await fetch(config.urlApi + "?accion=estado");
+      estado = await respuesta.json();
+    } catch (e) {
+      mostrarSolo("login");
+      mostrarMensaje("No pudimos conectar con la hoja. Revisa tu conexión e inténtalo de nuevo.", "error");
+      return;
+    }
+
+    if (!estado.configurado) {
+      mostrarSolo("crear-clave");
+      return;
+    }
+
+    var guardada = "";
+    try { guardada = window.localStorage.getItem(CLAVE_GUARDADA) || ""; } catch (e) {}
+    if (guardada) {
+      try {
+        await entrarConClave(guardada);
+        return;
+      } catch (e) {
+        try { window.localStorage.removeItem(CLAVE_GUARDADA); } catch (e2) {}
+        clave = "";
+      }
+    }
+    mostrarSolo("login");
+  }
+
+  document.getElementById("form-crear-clave").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    limpiarMensaje();
+    var nueva = document.getElementById("clave-nueva").value;
+    var repetida = document.getElementById("clave-repetida").value;
+    if (nueva !== repetida) {
+      mostrarMensaje("Las dos claves no coinciden. Escríbelas de nuevo con calma.", "error");
+      return;
+    }
+    var boton = document.getElementById("btn-crear-clave");
+    boton.disabled = true;
+    boton.textContent = "Creando clave…";
+    try {
+      await api({ accion: "configurar_clave", clave: nueva });
+      await entrarConClave(nueva);
+      mostrarMensaje("Clave creada. Ya puedes agregar el primer producto.", "ok");
+    } catch (error) {
+      mostrarMensaje(error.message, "error");
+    } finally {
+      boton.disabled = false;
+      boton.textContent = "Crear clave y entrar";
+    }
+  });
+
+  document.getElementById("form-login").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    limpiarMensaje();
+    var boton = document.getElementById("btn-login");
+    boton.disabled = true;
+    boton.textContent = "Entrando…";
+    try {
+      await entrarConClave(document.getElementById("clave").value);
+      document.getElementById("clave").value = "";
+    } catch (error) {
+      clave = "";
+      mostrarMensaje(error.message, "error");
+    } finally {
+      boton.disabled = false;
+      boton.textContent = "Entrar";
+    }
+  });
+
+  document.getElementById("btn-salir").addEventListener("click", function () {
+    clave = "";
+    productos = [];
+    try { window.localStorage.removeItem(CLAVE_GUARDADA); } catch (e) {}
+    mostrarSolo("login");
+    mostrarMensaje("Sesión cerrada en este celular.", "ok");
+  });
+
+  async function cargarProductos() {
+    var lista = document.getElementById("lista");
+    lista.innerHTML = '<p class="empty">Cargando productos…</p>';
+    try {
+      var resultado = await apiAdmin({ accion: "listar" });
+      productos = resultado.productos || [];
+      pintarProductos();
+    } catch (error) {
+      lista.innerHTML = '<p class="empty">No pudimos cargar los productos.</p>';
+      mostrarMensaje(error.message, "error");
+    }
+  }
+
+  function pintarProductos() {
+    var texto = document.getElementById("buscar").value.trim().toLowerCase();
+    var marca = document.getElementById("filtrar-marca").value;
+    var visibles = productos.filter(function (p) {
+      var coincideTexto = !texto || p.nombre.toLowerCase().indexOf(texto) !== -1;
+      var coincideMarca = !marca || p.marca === marca;
+      return coincideTexto && coincideMarca;
+    });
+
+    var lista = document.getElementById("lista");
+    if (!visibles.length) {
+      lista.innerHTML = '<p class="empty">No hay productos para mostrar con ese filtro. Agrega el primero con el formulario de arriba.</p>';
+      return;
+    }
+
+    lista.innerHTML = visibles.map(function (p) {
+      var foto = p.imagen_url
+        ? '<img alt="" src="' + escapar(p.imagen_url) + '">'
+        : "E";
+      var estado = p.stock > 0
+        ? '<span class="badge badge-ok">Disponible</span>'
+        : '<span class="badge badge-out">Sin stock</span>';
+      var visibilidad = p.activo
+        ? ""
+        : '<span class="badge badge-hidden">Oculto en la web</span>';
+      var costo = p.precio_compra != null
+        ? " · Compra privada: " + precio(p.precio_compra)
+        : "";
+      return '<article class="product">'
+        + '<div class="thumb">' + foto + '</div>'
+        + '<div class="product-main">'
+        + '<div class="product-name">' + escapar(p.nombre) + '</div>'
+        + '<div class="product-meta">' + escapar(p.marca) + ' · ' + precio(p.precio_venta) + escapar(costo) + '</div>'
+        + estado + visibilidad
+        + '</div>'
+        + '<div class="actions">'
+        + '<div class="stepper">'
+        + '<button type="button" data-accion="restar" data-id="' + p.id + '" aria-label="Quitar uno de ' + escapar(p.nombre) + '">−</button>'
+        + '<span class="stock-num">' + p.stock + '</span>'
+        + '<button type="button" data-accion="sumar" data-id="' + p.id + '" aria-label="Agregar uno de ' + escapar(p.nombre) + '">+</button>'
+        + '</div>'
+        + '<div class="mini-actions">'
+        + '<button type="button" data-accion="editar" data-id="' + p.id + '">Editar</button>'
+        + '<button type="button" data-accion="visibilidad" data-id="' + p.id + '">' + (p.activo ? "Ocultar" : "Mostrar") + '</button>'
+        + '<button type="button" class="danger" data-accion="borrar" data-id="' + p.id + '">Borrar</button>'
+        + '</div></div></article>';
+    }).join("");
+  }
+
+  document.getElementById("buscar").addEventListener("input", pintarProductos);
+  document.getElementById("filtrar-marca").addEventListener("change", pintarProductos);
+  document.getElementById("btn-recargar").addEventListener("click", cargarProductos);
+
+  document.getElementById("lista").addEventListener("click", async function (e) {
+    var boton = e.target.closest("button[data-accion]");
+    if (!boton) return;
+    var id = boton.dataset.id;
+    var producto = productos.find(function (p) { return p.id === id; });
+    if (!producto) return;
+    var accion = boton.dataset.accion;
+
+    if (accion === "editar") {
+      empezarEdicion(producto);
+      return;
+    }
+
+    boton.disabled = true;
+    try {
+      if (accion === "borrar") {
+        if (!window.confirm("¿Borrar “" + producto.nombre + "”? Esta acción no se puede deshacer. Si solo quieres quitarlo de la web, usa Ocultar.")) {
+          boton.disabled = false;
+          return;
+        }
+        await apiAdmin({ accion: "eliminar_producto", id: id });
+        productos = productos.filter(function (p) { return p.id !== id; });
+        mostrarMensaje("Producto borrado.", "ok");
+        pintarProductos();
+        return;
+      }
+
+      if (accion === "sumar" || accion === "restar") {
+        var ajuste = await apiAdmin({
+          accion: "ajustar_stock",
+          id: id,
+          delta: accion === "sumar" ? 1 : -1
+        });
+        producto.stock = ajuste.resultado.stock;
+        pintarProductos();
+        return;
+      }
+
+      if (accion === "visibilidad") {
+        var visibilidad = await apiAdmin({
+          accion: "cambiar_visibilidad",
+          id: id,
+          activo: !producto.activo
+        });
+        producto.activo = visibilidad.resultado.activo;
+        pintarProductos();
+        return;
+      }
+    } catch (error) {
+      mostrarMensaje(error.message, "error");
+      boton.disabled = false;
+    }
+  });
+
+  function empezarEdicion(p) {
+    editandoId = p.id;
+    fotoUrlActual = p.imagen_url || "";
+    document.getElementById("titulo-formulario").textContent = "Editar producto";
+    document.getElementById("nombre").value = p.nombre;
+    document.getElementById("marca").value = p.marca;
+    document.getElementById("stock").value = p.stock;
+    document.getElementById("precio-venta").value = p.precio_venta;
+    document.getElementById("precio-compra").value = p.precio_compra == null ? "" : p.precio_compra;
+    document.getElementById("descripcion").value = p.descripcion || "";
+    document.getElementById("activo").checked = !!p.activo;
+    document.getElementById("destacado").checked = !!p.destacado;
+    document.getElementById("foto").value = "";
+    var preview = document.getElementById("foto-preview");
+    if (fotoUrlActual) {
+      preview.src = fotoUrlActual;
+      preview.classList.remove("hidden");
+    } else {
+      preview.removeAttribute("src");
+      preview.classList.add("hidden");
+    }
+    document.getElementById("btn-guardar").textContent = "Guardar cambios";
+    document.getElementById("btn-cancelar").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function limpiarFormulario() {
+    editandoId = null;
+    fotoUrlActual = "";
+    document.getElementById("form-producto").reset();
+    document.getElementById("stock").value = "1";
+    document.getElementById("activo").checked = true;
+    document.getElementById("titulo-formulario").textContent = "Agregar producto";
+    document.getElementById("btn-guardar").textContent = "Guardar producto";
+    document.getElementById("btn-cancelar").classList.add("hidden");
+    var preview = document.getElementById("foto-preview");
+    preview.removeAttribute("src");
+    preview.classList.add("hidden");
+  }
+
+  document.getElementById("btn-cancelar").addEventListener("click", limpiarFormulario);
+
+  document.getElementById("foto").addEventListener("change", function (e) {
+    var archivo = e.target.files[0];
+    var preview = document.getElementById("foto-preview");
+    if (!archivo) return;
+    preview.src = URL.createObjectURL(archivo);
+    preview.classList.remove("hidden");
+  });
+
+  function reducirFoto(archivo) {
+    return new Promise(function (resolve, reject) {
+      var imagen = new Image();
+      var url = URL.createObjectURL(archivo);
+      imagen.onload = function () {
+        URL.revokeObjectURL(url);
+        var maximo = 1200;
+        var escala = Math.min(1, maximo / Math.max(imagen.width, imagen.height));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.round(imagen.width * escala);
+        canvas.height = Math.round(imagen.height * escala);
+        canvas.getContext("2d").drawImage(imagen, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(function (blob) {
+          if (blob) resolve(blob);
+          else reject(new Error("No se pudo preparar la foto."));
+        }, "image/jpeg", 0.82);
+      };
+      imagen.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("No se pudo leer la foto. Prueba con otra imagen."));
+      };
+      imagen.src = url;
+    });
+  }
+
+  function fotoABase64(archivo) {
+    return reducirFoto(archivo).then(function (blob) {
+      return new Promise(function (resolve, reject) {
+        var lector = new FileReader();
+        lector.onload = function () {
+          resolve(String(lector.result).split(",")[1] || "");
+        };
+        lector.onerror = function () {
+          reject(new Error("No se pudo preparar la foto."));
+        };
+        lector.readAsDataURL(blob);
+      });
+    });
+  }
+
+  document.getElementById("form-producto").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    limpiarMensaje();
+    var boton = document.getElementById("btn-guardar");
+    boton.disabled = true;
+    boton.textContent = "Guardando…";
+
+    try {
+      var precioCompraTexto = document.getElementById("precio-compra").value;
+      var datos = {
+        accion: "guardar_producto",
+        producto: {
+          id: editandoId || "",
+          nombre: document.getElementById("nombre").value.trim(),
+          marca: document.getElementById("marca").value,
+          stock: Math.max(0, Number(document.getElementById("stock").value || 0)),
+          precio_venta: Math.max(0, Number(document.getElementById("precio-venta").value || 0)),
+          precio_compra: precioCompraTexto === ""
+            ? null
+            : Math.max(0, Number(precioCompraTexto || 0)),
+          descripcion: document.getElementById("descripcion").value.trim(),
+          activo: document.getElementById("activo").checked,
+          destacado: document.getElementById("destacado").checked
+        }
+      };
+
+      var archivoFoto = document.getElementById("foto").files[0];
+      if (archivoFoto) datos.foto_base64 = await fotoABase64(archivoFoto);
+
+      var resultado = await apiAdmin(datos);
+      var guardado = resultado.producto;
+      var indice = productos.findIndex(function (p) { return p.id === guardado.id; });
+      if (indice >= 0) productos[indice] = guardado;
+      else productos.unshift(guardado);
+
+      mostrarMensaje(editandoId
+        ? "Cambios guardados. La web ya muestra la información actualizada."
+        : "Producto guardado. Ya aparece en la web si dejaste marcada la opción de mostrarlo.", "ok");
+      limpiarFormulario();
+      pintarProductos();
+    } catch (error) {
+      mostrarMensaje(error.message, "error");
+    } finally {
+      boton.disabled = false;
+      boton.textContent = editandoId ? "Guardar cambios" : "Guardar producto";
+    }
+  });
+
+  document.getElementById("btn-exportar").addEventListener("click", function () {
+    function celda(valor) {
+      return '"' + String(valor == null ? "" : valor).replace(/"/g, '""') + '"';
+    }
+    var filas = [["nombre", "marca", "stock", "precio_venta", "precio_compra_privado", "activo", "destacado", "descripcion", "imagen_url"]];
+    productos.forEach(function (p) {
+      filas.push([p.nombre, p.marca, p.stock, p.precio_venta, p.precio_compra == null ? "" : p.precio_compra, p.activo, p.destacado, p.descripcion || "", p.imagen_url || ""]);
+    });
+    var csv = filas.map(function (fila) { return fila.map(celda).join(","); }).join("\n");
+    var enlace = document.createElement("a");
+    enlace.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+    enlace.download = "catalogos-estilo-stock.csv";
+    enlace.click();
+    URL.revokeObjectURL(enlace.href);
+  });
+
+  iniciar();
+})();
+</script>
+</body>
+</html>

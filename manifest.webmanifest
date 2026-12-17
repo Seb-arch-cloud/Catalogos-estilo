@@ -1,0 +1,1 @@
+{"background_color": "#FAF6F2", "description": "Panel privado para administrar los productos en stock de Catálogos Estilo.", "display": "standalone", "icons": [{"purpose": "any", "sizes": "any", "src": "images/favicon.svg", "type": "image/svg+xml"}], "name": "Catálogos Estilo — Stock", "scope": ".", "short_name": "CE Stock", "start_url": "admin.html", "theme_color": "#5C1F3B"}

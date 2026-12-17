@@ -1,0 +1,139 @@
+// Catálogos Estilo — catálogo público de productos en stock.
+// Pide los productos a Apps Script, que responde solo con datos
+// públicos. El precio de compra vive en la hoja privada y nunca
+// llega al navegador de la clienta.
+(function () {
+  "use strict";
+
+  var seccion = document.getElementById("productos-stock");
+  if (!seccion) return;
+
+  var estado = document.getElementById("stock-estado");
+  var grilla = document.getElementById("stock-grilla");
+  var buscador = document.getElementById("stock-buscar");
+  var chips = Array.prototype.slice.call(seccion.querySelectorAll(".stock-chip"));
+  var config = window.CATALOGOS_STOCK || {};
+  var productos = [];
+  var marcaActiva = "";
+  var CLAVE_CACHE = "ce_stock_cache_v1";
+
+  function escapar(texto) {
+    return String(texto == null ? "" : texto)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function precio(valor) {
+    if (!valor) return "Consultar precio";
+    return "$" + Number(valor).toLocaleString("es-CO");
+  }
+
+  function normalizar(texto) {
+    return String(texto || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function pintar() {
+    var texto = normalizar(buscador.value.trim());
+    var visibles = productos.filter(function (p) {
+      var coincideMarca = !marcaActiva || p.marca === marcaActiva;
+      var contenido = normalizar(p.nombre + " " + p.marca + " " + (p.descripcion || ""));
+      return coincideMarca && (!texto || contenido.indexOf(texto) !== -1);
+    });
+
+    if (!visibles.length) {
+      grilla.innerHTML = "";
+      estado.textContent = productos.length
+        ? "No encontramos productos con esa búsqueda. Prueba con otra palabra o escríbenos por WhatsApp."
+        : "Muy pronto verás aquí los productos disponibles en stock. Mientras tanto, puedes revisar los catálogos vigentes o escribirnos por WhatsApp.";
+      estado.hidden = false;
+      return;
+    }
+
+    estado.hidden = true;
+    grilla.innerHTML = visibles.map(function (p) {
+      var disponible = p.stock > 0;
+      var foto = p.imagen_url
+        ? '<img src="' + escapar(p.imagen_url) + '" alt="' + escapar(p.nombre) + '" loading="lazy">'
+        : "E";
+      var descripcion = p.descripcion
+        ? '<p class="stock-description">' + escapar(p.descripcion) + "</p>"
+        : "";
+      var mensaje = "Hola, vengo de la web y quiero preguntar por este producto en stock: " +
+        p.nombre + " (" + p.marca + ").";
+      var enlace = "https://wa.me/" + (config.whatsapp || "573008768112") +
+        "?text=" + encodeURIComponent(mensaje);
+
+      return '<article class="stock-card">'
+        + '<div class="stock-photo">' + foto + "</div>"
+        + '<div class="stock-card-body">'
+        + '<div class="stock-brand">' + escapar(p.marca) + "</div>"
+        + '<h3 class="stock-name">' + escapar(p.nombre) + "</h3>"
+        + descripcion
+        + '<div class="stock-price">' + precio(p.precio_venta) + "</div>"
+        + '<span class="stock-badge ' + (disponible ? "stock-badge-ok" : "stock-badge-out") + '">'
+        + (disponible ? "Disponible" : "Sin stock") + "</span>"
+        + '<div class="stock-wa"><a href="' + enlace + '" target="_blank" rel="noopener"'
+        + (disponible ? "" : ' aria-disabled="true" tabindex="-1"') + ">"
+        + (disponible ? "Pedir por WhatsApp" : "Sin stock por ahora")
+        + "</a></div></div></article>";
+    }).join("");
+  }
+
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      marcaActiva = chip.dataset.marca || "";
+      chips.forEach(function (otro) {
+        otro.setAttribute("aria-pressed", otro === chip ? "true" : "false");
+      });
+      pintar();
+    });
+  });
+
+  buscador.addEventListener("input", pintar);
+
+  var configurado = config.urlApi &&
+    config.urlApi.indexOf("PEGA_AQUI") === -1;
+
+  if (!configurado) {
+    estado.textContent = "Muy pronto verás aquí los productos disponibles en stock.";
+    return;
+  }
+
+  // Apps Script puede tardar unos segundos en responder. Si esta
+  // clienta ya vio el stock antes, mostramos esa copia al instante
+  // mientras llega la información fresca.
+  var hayCache = false;
+  try {
+    var cache = JSON.parse(window.localStorage.getItem(CLAVE_CACHE) || "null");
+    if (cache && cache.productos) {
+      productos = cache.productos;
+      hayCache = true;
+      pintar();
+    }
+  } catch (e) {
+    hayCache = false;
+  }
+
+  fetch(config.urlApi + "?accion=publicos")
+    .then(function (respuesta) { return respuesta.json(); })
+    .then(function (datos) {
+      if (!datos || !datos.ok) throw new Error("Respuesta no válida");
+      productos = datos.productos || [];
+      try {
+        window.localStorage.setItem(CLAVE_CACHE, JSON.stringify({
+          fecha: Date.now(),
+          productos: productos
+        }));
+      } catch (e) { /* Sin espacio en el celular: no pasa nada. */ }
+      pintar();
+    })
+    .catch(function () {
+      // Si no hay conexión y tampoco copia guardada, la sección se
+      // oculta sin mostrar un error técnico; el resto de la web
+      // sigue funcionando igual.
+      if (!hayCache) seccion.hidden = true;
+    });
+})();
