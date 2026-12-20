@@ -121,8 +121,7 @@
         <div class="row">
           <div>
             <label for="marca">Marca</label>
-            <input id="marca" type="text" list="marcas-sugeridas" maxlength="60" required placeholder="Elige o escribe la marca">
-            <datalist id="marcas-sugeridas">
+            <select id="marca" required>
               <option>Oriflame</option>
               <option>Natura</option>
               <option>Ésika</option>
@@ -131,7 +130,9 @@
               <option>L'Bel</option>
               <option>Avon</option>
               <option>Novaventa</option>
-            </datalist>
+              <option value="__otra__">Otra marca…</option>
+            </select>
+            <input id="marca-otra" class="hidden" type="text" maxlength="60" placeholder="Escribe la marca" aria-label="Otra marca">
           </div>
           <div>
             <label for="stock">Cantidad en stock</label>
@@ -478,12 +479,47 @@
     }
   });
 
+  var MARCAS_CONOCIDAS = ["Oriflame", "Natura", "Ésika", "Leonisa",
+    "Yanbal", "L'Bel", "Avon", "Novaventa"];
+
+  function marcaElegida() {
+    var select = document.getElementById("marca");
+    if (select.value === "__otra__") {
+      return document.getElementById("marca-otra").value.trim();
+    }
+    return select.value;
+  }
+
+  function ponerMarca(marca) {
+    var select = document.getElementById("marca");
+    var otra = document.getElementById("marca-otra");
+    if (MARCAS_CONOCIDAS.indexOf(marca) >= 0) {
+      select.value = marca;
+      otra.value = "";
+      otra.classList.add("hidden");
+      otra.required = false;
+    } else {
+      select.value = "__otra__";
+      otra.value = marca || "";
+      otra.classList.remove("hidden");
+      otra.required = true;
+    }
+  }
+
+  document.getElementById("marca").addEventListener("change", function () {
+    var otra = document.getElementById("marca-otra");
+    var esOtra = this.value === "__otra__";
+    otra.classList.toggle("hidden", !esOtra);
+    otra.required = esOtra;
+    if (esOtra) otra.focus();
+  });
+
   function empezarEdicion(p) {
     editandoId = p.id;
     fotoUrlActual = p.imagen_url || "";
     document.getElementById("titulo-formulario").textContent = "Editar producto";
     document.getElementById("nombre").value = p.nombre;
-    document.getElementById("marca").value = p.marca;
+    ponerMarca(p.marca);
     document.getElementById("stock").value = p.stock;
     document.getElementById("precio-venta").value = p.precio_venta;
     document.getElementById("precio-compra").value = p.precio_compra == null ? "" : p.precio_compra;
@@ -508,6 +544,7 @@
     editandoId = null;
     fotoUrlActual = "";
     document.getElementById("form-producto").reset();
+    ponerMarca("Oriflame");
     document.getElementById("stock").value = "1";
     document.getElementById("activo").checked = true;
     document.getElementById("titulo-formulario").textContent = "Agregar producto";
@@ -582,7 +619,7 @@
         producto: {
           id: editandoId || "",
           nombre: document.getElementById("nombre").value.trim(),
-          marca: document.getElementById("marca").value,
+          marca: marcaElegida(),
           stock: Math.max(0, Number(document.getElementById("stock").value || 0)),
           precio_venta: Math.max(0, Number(document.getElementById("precio-venta").value || 0)),
           precio_compra: precioCompraTexto === ""
