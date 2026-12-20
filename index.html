@@ -646,6 +646,7 @@
     .cover-top .price-corner{text-align:left;}
   }
 </style>
+  <link rel="stylesheet" href="catalogo-stock.css">
 </head>
 <body>
 
@@ -662,6 +663,7 @@
     <a href="#top" class="masthead-mini">Catálogos Estilo</a>
     <nav class="main-nav" id="main-nav">
       <a href="#catalogo">Catálogo</a>
+      <a href="#productos-stock" data-stock-link>Stock</a>
       <a href="#comprar">Cómo comprar</a>
       <a href="#nosotros">Nosotros</a>
       <a href="#contacto">Contacto</a>
@@ -673,6 +675,7 @@
   </div>
   <nav class="mobile-nav" id="mobile-nav">
     <a href="#catalogo">Catálogo</a>
+    <a href="#productos-stock" data-stock-link>Stock</a>
     <a href="#comprar">Cómo comprar</a>
     <a href="#nosotros">Nosotros</a>
     <a href="#contacto">Contacto</a>
@@ -798,6 +801,25 @@
     </div>
   </section>
 
+  <!-- ============ PRODUCTOS EN STOCK ============ -->
+<section class="stock-section" id="productos-stock" aria-labelledby="stock-titulo">
+  <div class="stock-inner">
+    <p class="stock-eyebrow">Disponible ahora</p>
+    <h2 class="stock-title" id="stock-titulo">Productos en stock</h2>
+    <p class="stock-intro">Estos productos están disponibles para entrega según nuestras políticas de compra. Busca por nombre o filtra por marca y pídelo por WhatsApp.</p>
+
+    <div class="stock-tools">
+      <input class="stock-search" id="stock-buscar" type="search" placeholder="Buscar un producto" aria-label="Buscar un producto en stock">
+      <div class="stock-chips" role="group" aria-label="Filtrar por marca">
+        <button class="stock-chip" type="button" data-marca="" aria-pressed="true">Todas</button>
+      </div>
+    </div>
+
+    <p class="stock-status" id="stock-estado">Cargando productos disponibles…</p>
+    <div class="stock-grid" id="stock-grilla"></div>
+  </div>
+</section>
+
   <!-- ============ CÓMO COMPRAR ============ -->
   <section class="steps" id="comprar">
     <div class="wrap">
@@ -893,5 +915,7 @@
   });
 </script>
 
+<script src="config-stock.js"></script>
+<script src="catalogo-stock.js"></script>
 </body>
 </html>

@@ -15,6 +15,14 @@
   var config = window.CATALOGOS_STOCK || {};
   var productos = [];
   var marcaActiva = "";
+
+  function ocultarSeccion() {
+    seccion.hidden = true;
+    Array.prototype.forEach.call(
+      document.querySelectorAll("a[data-stock-link]"),
+      function (enlace) { enlace.hidden = true; }
+    );
+  }
   var CLAVE_CACHE = "ce_stock_cache_v1";
 
   function escapar(texto) {
@@ -43,11 +51,10 @@
       return coincideMarca && (!texto || contenido.indexOf(texto) !== -1);
     });
 
+    if (!productos.length) { ocultarSeccion(); return; }
     if (!visibles.length) {
       grilla.innerHTML = "";
-      estado.textContent = productos.length
-        ? "No encontramos productos con esa búsqueda. Prueba con otra palabra o escríbenos por WhatsApp."
-        : "Muy pronto verás aquí los productos disponibles en stock. Mientras tanto, puedes revisar los catálogos vigentes o escribirnos por WhatsApp.";
+      estado.textContent = "No encontramos productos con esa búsqueda. Prueba con otra palabra o escríbenos por WhatsApp.";
       estado.hidden = false;
       return;
     }
@@ -62,7 +69,14 @@
         ? '<p class="stock-description">' + escapar(p.descripcion) + "</p>"
         : "";
       var mensaje = "Hola, vengo de la web y quiero preguntar por este producto en stock: " +
-        p.nombre + " (" + p.marca + ").";
+        p.nombre + " (" + p.marca + "), " + precio(p.precio_venta) +
+        ". ¿Me confirmas si sigue disponible?";
+      // Cantidad solo cuando aporta, sin sonar a presión:
+      // última unidad, o cuántas quedan si hay varias.
+      var etiqueta = !disponible ? "Sin stock por ahora"
+        : p.stock === 1 ? "Última unidad"
+        : p.stock >= 5 ? "Quedan " + p.stock + " unidades"
+        : "Disponible";
       var enlace = "https://wa.me/" + (config.whatsapp || "573008768112") +
         "?text=" + encodeURIComponent(mensaje);
 
@@ -74,7 +88,7 @@
         + descripcion
         + '<div class="stock-price">' + precio(p.precio_venta) + "</div>"
         + '<span class="stock-badge ' + (disponible ? "stock-badge-ok" : "stock-badge-out") + '">'
-        + (disponible ? "Disponible" : "Sin stock") + "</span>"
+        + etiqueta + "</span>"
         + '<div class="stock-wa"><a href="' + enlace + '" target="_blank" rel="noopener"'
         + (disponible ? "" : ' aria-disabled="true" tabindex="-1"') + ">"
         + (disponible ? "Pedir por WhatsApp" : "Sin stock por ahora")
@@ -118,10 +132,15 @@
   var configurado = config.urlApi &&
     config.urlApi.indexOf("PEGA_AQUI") === -1;
 
-  if (!configurado) {
-    estado.textContent = "Muy pronto verás aquí los productos disponibles en stock.";
+  // Vista previa autónoma: datos ya incluidos en la página.
+  if (config.productosPrecargados) {
+    productos = config.productosPrecargados;
+    pintarChips();
+    pintar();
     return;
   }
+
+  if (!configurado) { ocultarSeccion(); return; }
 
   // Apps Script puede tardar unos segundos en responder. Si esta
   // clienta ya vio el stock antes, mostramos esa copia al instante
@@ -157,6 +176,6 @@
       // Si no hay conexión y tampoco copia guardada, la sección se
       // oculta sin mostrar un error técnico; el resto de la web
       // sigue funcionando igual.
-      if (!hayCache) seccion.hidden = true;
+      if (!hayCache) ocultarSeccion();
     });
 })();

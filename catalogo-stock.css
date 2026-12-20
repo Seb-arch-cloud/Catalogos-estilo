@@ -96,6 +96,7 @@
 }
 
 .stock-card {
+  min-width: 0;
   background: #fff;
   border: 1px solid #F3E6E0;
   border-radius: 22px;
@@ -106,7 +107,7 @@
 }
 
 .stock-photo {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   background: linear-gradient(135deg, #F3E6E0, #fff);
   display: flex;
   align-items: center;
@@ -142,6 +143,7 @@
   font-size: 18px;
   line-height: 1.35;
   margin: 6px 0 0;
+  overflow-wrap: break-word;
 }
 
 .stock-description {
@@ -212,10 +214,12 @@
   .stock-section { padding: 48px 18px; }
   .stock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .stock-card-body { padding: 14px; }
-  .stock-name { font-size: 16px; }
+  .stock-name { font-size: 15px; }
+  .stock-description { font-size: 13px; }
   .stock-price { font-size: 17px; }
+  .stock-wa a { padding: 12px 8px; font-size: 14px; }
 }
 
-@media (max-width: 380px) {
-  .stock-grid { grid-template-columns: 1fr; }
-}
+/* Si no hay productos, la sección y su enlace del menú se ocultan. */
+.stock-section[hidden],
+a[data-stock-link][hidden] { display: none !important; }
