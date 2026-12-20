@@ -121,12 +121,17 @@
         <div class="row">
           <div>
             <label for="marca">Marca</label>
-            <select id="marca" required>
+            <input id="marca" type="text" list="marcas-sugeridas" maxlength="60" required placeholder="Elige o escribe la marca">
+            <datalist id="marcas-sugeridas">
               <option>Oriflame</option>
               <option>Natura</option>
               <option>Ésika</option>
               <option>Leonisa</option>
-            </select>
+              <option>Yanbal</option>
+              <option>L'Bel</option>
+              <option>Avon</option>
+              <option>Novaventa</option>
+            </datalist>
           </div>
           <div>
             <label for="stock">Cantidad en stock</label>
@@ -171,6 +176,10 @@
           <option>Natura</option>
           <option>Ésika</option>
           <option>Leonisa</option>
+          <option>Yanbal</option>
+          <option>L'Bel</option>
+          <option>Avon</option>
+          <option>Novaventa</option>
         </select>
       </div>
       <div id="lista"><p class="empty">Cargando productos…</p></div>

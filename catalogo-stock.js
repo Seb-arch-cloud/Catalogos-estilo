@@ -11,7 +11,7 @@
   var estado = document.getElementById("stock-estado");
   var grilla = document.getElementById("stock-grilla");
   var buscador = document.getElementById("stock-buscar");
-  var chips = Array.prototype.slice.call(seccion.querySelectorAll(".stock-chip"));
+  var contenedorChips = seccion.querySelector(".stock-chips");
   var config = window.CATALOGOS_STOCK || {};
   var productos = [];
   var marcaActiva = "";
@@ -82,15 +82,36 @@
     }).join("");
   }
 
-  chips.forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      marcaActiva = chip.dataset.marca || "";
-      chips.forEach(function (otro) {
-        otro.setAttribute("aria-pressed", otro === chip ? "true" : "false");
-      });
-      pintar();
+  // Los filtros se arman solos con las marcas que haya en stock,
+  // para que una marca nueva (Yanbal, Avon, Novaventa…) aparezca
+  // sin tocar el código.
+  function pintarChips() {
+    if (!contenedorChips) return;
+    var marcas = [];
+    productos.forEach(function (p) {
+      if (p.marca && marcas.indexOf(p.marca) === -1) marcas.push(p.marca);
     });
-  });
+    marcas.sort();
+    if (marcaActiva && marcas.indexOf(marcaActiva) === -1) marcaActiva = "";
+    var html = '<button class="stock-chip" type="button" data-marca="" aria-pressed="'
+      + (marcaActiva === "" ? "true" : "false") + '">Todas</button>';
+    marcas.forEach(function (marca) {
+      html += '<button class="stock-chip" type="button" data-marca="' + escapar(marca)
+        + '" aria-pressed="' + (marcaActiva === marca ? "true" : "false") + '">'
+        + escapar(marca) + "</button>";
+    });
+    contenedorChips.innerHTML = html;
+    Array.prototype.forEach.call(
+      contenedorChips.querySelectorAll(".stock-chip"),
+      function (chip) {
+        chip.addEventListener("click", function () {
+          marcaActiva = chip.dataset.marca || "";
+          pintarChips();
+          pintar();
+        });
+      }
+    );
+  }
 
   buscador.addEventListener("input", pintar);
 
@@ -111,6 +132,7 @@
     if (cache && cache.productos) {
       productos = cache.productos;
       hayCache = true;
+      pintarChips();
       pintar();
     }
   } catch (e) {
@@ -122,6 +144,7 @@
     .then(function (datos) {
       if (!datos || !datos.ok) throw new Error("Respuesta no válida");
       productos = datos.productos || [];
+      pintarChips();
       try {
         window.localStorage.setItem(CLAVE_CACHE, JSON.stringify({
           fecha: Date.now(),
