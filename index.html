@@ -806,7 +806,7 @@
   <div class="stock-inner">
     <p class="stock-eyebrow">Disponible ahora</p>
     <h2 class="stock-title" id="stock-titulo">Productos en stock</h2>
-    <p class="stock-intro">Estos productos están disponibles para entrega según nuestras políticas de compra. Busca por nombre o filtra por marca y pídelo por WhatsApp.</p>
+    <p class="stock-intro">Agrega a tu lista los productos que te gusten y envíalos todos en un solo mensaje por WhatsApp. Te confirmamos disponibilidad antes de tu pedido.</p>
 
     <div class="stock-tools">
       <input class="stock-search" id="stock-buscar" type="search" placeholder="Buscar un producto" aria-label="Buscar un producto en stock">
@@ -817,8 +817,28 @@
 
     <p class="stock-status" id="stock-estado">Cargando productos disponibles…</p>
     <div class="stock-grid" id="stock-grilla"></div>
+    <div class="stock-vermas-wrap" id="stock-vermas-wrap" hidden>
+      <button class="stock-vermas" id="stock-vermas" type="button">Ver más productos</button>
+    </div>
   </div>
 </section>
+
+<!-- Lista de pedido: varios productos en un solo mensaje de WhatsApp -->
+<button class="lista-flotante" id="lista-flotante" type="button" hidden>Mi lista (0)</button>
+<div class="lista-overlay" id="lista-overlay" hidden></div>
+<div class="lista-hoja" id="lista-hoja" role="dialog" aria-modal="true" aria-label="Mi lista de pedido" hidden>
+  <div class="lista-head">
+    <h2>Mi lista</h2>
+    <button class="lista-cerrar" id="lista-cerrar" type="button" aria-label="Cerrar mi lista">×</button>
+  </div>
+  <p class="lista-nota">Ajusta las cantidades y envía todo en un solo mensaje. Te confirmamos disponibilidad por WhatsApp antes de cerrar tu pedido.</p>
+  <div class="lista-items" id="lista-items"></div>
+  <div class="lista-pie">
+    <div class="lista-total"><span>Total</span><span id="lista-total-valor">$0</span></div>
+    <a class="lista-enviar" id="lista-enviar" href="#" target="_blank" rel="noopener">Enviar mi lista por WhatsApp</a>
+    <p class="lista-ayuda">El total es de los productos a precio regular. La entrega se confirma contigo por WhatsApp.</p>
+  </div>
+</div>
 
   <!-- ============ CÓMO COMPRAR ============ -->
   <section class="steps" id="comprar">

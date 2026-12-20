@@ -223,3 +223,330 @@
 /* Si no hay productos, la sección y su enlace del menú se ocultan. */
 .stock-section[hidden],
 a[data-stock-link][hidden] { display: none !important; }
+
+/* ===== Lista de pedido =====
+   La clienta agrega varios productos y los envía en un solo
+   mensaje de WhatsApp, sin escribir los nombres uno por uno. */
+.stock-actions {
+  margin-top: auto;
+  padding-top: 16px;
+  display: grid;
+  gap: 9px;
+}
+
+.stock-add {
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: #AC3557;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 12px 10px;
+  cursor: pointer;
+}
+
+.stock-add:disabled {
+  background: #EFE9E6;
+  color: #6B5D57;
+  cursor: default;
+}
+
+.stock-add:focus-visible,
+.stock-direct:focus-visible,
+.lista-flotante:focus-visible,
+.lista-cerrar:focus-visible,
+.lista-qty button:focus-visible,
+.lista-quitar:focus-visible,
+.lista-enviar:focus-visible,
+.stock-vermas:focus-visible {
+  outline: 2px solid #D6486E;
+  outline-offset: 2px;
+}
+
+.stock-direct {
+  display: block;
+  text-align: center;
+  min-height: 44px;
+  padding: 11px 8px;
+  border: 1px solid #E3D5CE;
+  border-radius: 999px;
+  color: #AC3557;
+  background: #fff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+
+.stock-direct[aria-disabled="true"] {
+  color: #6B5D57;
+  background: #EFE9E6;
+  pointer-events: none;
+}
+
+.stock-vermas-wrap {
+  text-align: center;
+  margin-top: 26px;
+}
+
+.stock-vermas {
+  min-height: 50px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  border: 1px solid #AC3557;
+  background: #fff;
+  color: #AC3557;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lista-flotante {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 60;
+  min-height: 56px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #5C1F3B;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 12px 30px rgba(92, 31, 59, .35);
+  cursor: pointer;
+  max-width: calc(100vw - 32px);
+}
+
+.lista-flotante[hidden] { display: none; }
+
+/* Espacio inferior para que el botón flotante no tape el pie. */
+body.con-lista { padding-bottom: 96px; }
+
+.lista-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(42, 35, 32, .55);
+  z-index: 70;
+}
+
+.lista-overlay[hidden] { display: none; }
+
+.lista-hoja {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 71;
+  background: #FAF6F2;
+  color: #2A2320;
+  border-radius: 24px 24px 0 0;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -12px 40px rgba(42, 35, 32, .3);
+}
+
+.lista-hoja[hidden] { display: none; }
+
+@media (min-width: 700px) {
+  .lista-hoja {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(620px, 100vw);
+  }
+}
+
+.lista-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 8px;
+}
+
+.lista-head h2 {
+  font-family: Fraunces, Georgia, serif;
+  color: #5C1F3B;
+  font-size: 28px;
+  margin: 0;
+}
+
+.lista-cerrar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #E3D5CE;
+  background: #fff;
+  color: #5C1F3B;
+  font-size: 20px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.lista-nota {
+  padding: 0 20px;
+  margin: 0 0 8px;
+  color: #6B5D57;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lista-items {
+  overflow-y: auto;
+  padding: 8px 20px;
+}
+
+.lista-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #F3E6E0;
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.lista-item img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+
+.lista-item-nombre {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.lista-item-meta {
+  color: #6B5D57;
+  font-size: 13px;
+  margin-top: 3px;
+  line-height: 1.45;
+}
+
+.lista-item-sub {
+  color: #AC3557;
+  font-weight: 800;
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+.lista-controles {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+
+.lista-qty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lista-qty button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #E3D5CE;
+  background: #fff;
+  color: #AC3557;
+  font-size: 19px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lista-qty button:disabled {
+  color: #B9A9A2;
+  background: #EFE9E6;
+  cursor: default;
+}
+
+.lista-qty strong {
+  min-width: 20px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.lista-quitar {
+  border: 0;
+  background: none;
+  color: #AC3557;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 6px 2px;
+  min-height: 36px;
+}
+
+.lista-vacia {
+  color: #6B5D57;
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 12px 0 20px;
+}
+
+.lista-pie {
+  padding: 14px 20px calc(18px + env(safe-area-inset-bottom));
+  border-top: 1px solid #E3D5CE;
+  background: #FAF6F2;
+}
+
+.lista-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 18px;
+  font-weight: 800;
+  color: #5C1F3B;
+  margin-bottom: 12px;
+}
+
+.lista-enviar {
+  display: block;
+  text-align: center;
+  min-height: 54px;
+  padding: 15px 16px;
+  border-radius: 999px;
+  background: #AC3557;
+  color: #fff;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 800;
+  box-sizing: border-box;
+}
+
+.lista-ayuda {
+  color: #6B5D57;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  margin: 10px 0 0;
+}
+
+@media (max-width: 560px) {
+  .stock-add { font-size: 14px; padding: 12px 6px; }
+  .stock-direct { font-size: 13px; padding: 11px 4px; }
+  .lista-item { grid-template-columns: 48px minmax(0, 1fr); }
+  .lista-item img { width: 48px; height: 48px; }
+  .lista-controles {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
